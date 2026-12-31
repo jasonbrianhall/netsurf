@@ -54,7 +54,8 @@ char *strndup(const char *s, size_t n);
       defined(__HAIKU__) ||			\
       defined(__NetBSD__) ||			\
       defined(__OpenBSD__)) &&			\
-     !defined(__serenity__))
+     !defined(__serenity__) &&			\
+     !defined(__DJGPP__))
 #define HAVE_STRCASESTR
 #else
 #undef HAVE_STRCASESTR
@@ -70,7 +71,8 @@ char *strcasestr(const char *haystack, const char *needle);
      defined(__BEOS__) ||     \
      defined(__amigaos4__) || \
      defined(__AMIGA__) ||    \
-     defined(__MINT__))
+     defined(__MINT__) ||     \
+     defined(__DJGPP__))
 #undef HAVE_STRPTIME
 #undef HAVE_STRFTIME
 #else
@@ -81,7 +83,7 @@ char *strcasestr(const char *haystack, const char *needle);
 /* For some reason, UnixLib defines this unconditionally. Assume we're using
  *  UnixLib if building for RISC OS.
  */
-#if ((defined(_GNU_SOURCE) && !defined(__APPLE__)) ||	\
+#if ((defined(_GNU_SOURCE) && !defined(__APPLE__) && !defined(__DJGPP__)) || \
      defined(NS_NEW_GLIBC) ||				\
      defined(__riscos__) ||				\
      defined(__HAIKU__) ||				\
@@ -109,7 +111,8 @@ char *strchrnul(const char *s, int c);
 
 #define HAVE_INETATON
 #if (defined(_WIN32) || \
-     defined(__serenity__))
+     defined(__serenity__) || \
+     defined(__DJGPP__))
 #undef HAVE_INETATON
 #endif
 
@@ -145,20 +148,21 @@ char *realpath(const char *path, char *resolved_path);
 #endif
 
 #define HAVE_MMAP
-#if (defined(_WIN32) || defined(__riscos__) || defined(__HAIKU__) || defined(__BEOS__) || defined(__amigaos4__) || defined(__AMIGA__) || defined(__MINT__))
+#if (defined(_WIN32) || defined(__riscos__) || defined(__HAIKU__) || defined(__BEOS__) || defined(__amigaos4__) || defined(__AMIGA__) || defined(__MINT__) || defined(__DJGPP__))
 #undef HAVE_MMAP
 #endif
 
 #define HAVE_SCANDIR
 #if (defined(_WIN32) ||				\
-     defined(__serenity__))
+     defined(__serenity__) ||			\
+     defined(__DJGPP__))
 #undef HAVE_SCANDIR
 #endif
 
 #define HAVE_DIRFD
 #define HAVE_UNLINKAT
 #define HAVE_FSTATAT
-#if (defined(_WIN32) || defined(__riscos__) || defined(__HAIKU__) || defined(__BEOS__) || defined(__amigaos4__) || defined(__AMIGA__) || defined(__MINT__))
+#if (defined(_WIN32) || defined(__riscos__) || defined(__HAIKU__) || defined(__BEOS__) || defined(__amigaos4__) || defined(__AMIGA__) || defined(__MINT__) || defined(__DJGPP__))
 #undef HAVE_DIRFD
 #undef HAVE_UNLINKAT
 #undef HAVE_FSTATAT
@@ -195,6 +199,8 @@ char *realpath(const char *path, char *resolved_path);
     	/* Not even BONE has it. */
     	#define NO_IPV6 1
     #endif
+#elif defined(__DJGPP__)
+    /* MS-DOS: no mmap() */
 #else
     /* We're likely to have a working mmap() */
     #define WITH_MMAP

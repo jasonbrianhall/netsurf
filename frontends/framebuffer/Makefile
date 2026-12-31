@@ -51,9 +51,18 @@ ifeq ($(NETSURF_FB_FONTLIB),freetype)
 endif
 
 # non optional pkg-configed libs
+ifneq ($(findstring msdosdjgpp,$(HOST)),)
+  # MS-DOS (DJGPP): static libraries only. All of libnsfb (its surfaces
+  # register themselves), but not the SDL3 under it: that and libm would
+  # then be linked in twice.
+  CFLAGS += $(shell $(PKG_CONFIG) --cflags libnsfb)
+  LDFLAGS += -Wl,--whole-archive -lnsfb -Wl,--no-whole-archive
+  LDFLAGS += $(shell $(PKG_CONFIG) --libs sdl3) -lm
+else
 LDFLAGS += -Wl,--whole-archive
 $(eval $(call pkg_config_find_and_add,libnsfb,libnsfb))
 LDFLAGS += -Wl,--no-whole-archive
+endif
 
 # ---------------------------------------------------------------------------
 # Target setup

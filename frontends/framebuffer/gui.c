@@ -18,7 +18,14 @@
 
 #include <stdint.h>
 #include <limits.h>
+#ifdef __DJGPP__
+/* DJGPP has getopt() but no getopt_long(); there are no long options */
+#include <unistd.h>
+struct option { const char *name; int has_arg; int *flag; int val; };
+#define getopt_long(c, v, o, l, i) getopt((c), (v), (o))
+#else
 #include <getopt.h>
+#endif
 #include <assert.h>
 #include <string.h>
 #include <stdbool.h>
@@ -593,6 +600,16 @@ static nserror set_defaults(struct nsoption_s *defaults)
 		NSLOG(netsurf, INFO, "Failed initialising cookie options");
 		return NSERROR_BAD_PARAMETER;
 	}
+
+#ifdef __DJGPP__
+	/* MS-DOS on vmdos: JavaScript on (as other frontends have it), and
+	 * no more connections at once than vmdos's TCP has (16, shared with
+	 * the rest of the machine; the socket layer has 16 too) */
+	defaults[NSOPTION_enable_javascript].value.b = true;
+	defaults[NSOPTION_max_fetchers].value.i = 8;
+	defaults[NSOPTION_max_fetchers_per_host].value.i = 4;
+	defaults[NSOPTION_max_cached_fetch_handles].value.i = 2;
+#endif
 
 	/* set system colours for framebuffer ui */
 	for (idx=0; sys_colour_defaults[idx].nsc != NSOPTION_LISTEND; idx++) {

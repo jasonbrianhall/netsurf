@@ -152,6 +152,13 @@ static nserror posix_nsurl_to_path(struct nsurl *url, char **path_out)
 		return res;
 	}
 
+#ifdef __DJGPP__
+	/* MS-DOS: file:///c:/dir/file is c:/dir/file */
+	if ((path[0] == '/') && (path[1] != 0) && (path[2] == ':')) {
+		memmove(path, path + 1, strlen(path));
+	}
+#endif
+
 	*path_out = path;
 
 	return NSERROR_OK;
@@ -180,8 +187,26 @@ static nserror posix_path_to_nsurl(const char *path, struct nsurl **url_out)
 		return NSERROR_BAD_PARAMETER;
 	}
 
+#ifdef __DJGPP__
+	/* MS-DOS: c:\\dir\\file is file:///c:/dir/file (the drive's colon
+	 * left as it is, so the path comes back from the url) */
+	char *dospath = strdup(path);
+	char *c;
+
+	if (dospath == NULL) {
+		return NSERROR_NOMEM;
+	}
+	for (c = dospath; *c != 0; c++) {
+		if (*c == '\\') {
+			*c = '/';
+		}
+	}
+	ret = url_escape(dospath, false, "/:", &escpath);
+	free(dospath);
+#else
 	/* escape the path so it can be placed in a url */
 	ret = url_escape(path, false, "/", &escpath);
+#endif
 	if (ret != NSERROR_OK) {
 		return ret;
 	}

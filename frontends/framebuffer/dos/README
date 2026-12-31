@@ -1,0 +1,49 @@
+NetSurf for MS-DOS, on vmdos
+============================
+
+NETSURF.EXE is NetSurf's framebuffer front end built for MS-DOS with DJGPP
+(32-bit, DPMI). It's made for vmdos (github.com/jasonbrianhall/vmdos), whose
+own TCP/IP it uses for http and https: no packet driver or DOS TCP/IP stack.
+
+Install
+-------
+Unzip NETSURF.ZIP so its files are in C:\VMDOS\NETSURF. Anywhere else, set
+NETSURFRES to that folder with DJGPP's names, for example
+    SET NETSURFRES=/dev/d/APPS/NETSURF
+(/dev/d/ is D:\; the list of places is split at colons, so no "D:").
+
+Run
+---
+    STARTNET                    (once: the TCP/IP settings, as for SSH and LYNX)
+    C:\VMDOS\NETSURF\NETSURF https://example.com/
+    NETSURF -w 1024 -h 768 URL  (a screen mode; else the closest to 800x600)
+    NETSURF file:///dev/c/DOCS/PAGE.HTM
+NSFB_SDL3_MODE=1024x768x32 picks the VESA mode too. Without STARTNET, web
+pages fail with "Could not resolve hostname"; local files still work.
+
+The screen is SDL3's MS-DOS port (VESA, the keyboard, the INT 33h mouse);
+pictures: PNG, JPEG, GIF, BMP (SVG doesn't draw yet); JavaScript is on
+(Duktape). Up to 8 connections at once, 4 to one site: vmdos's TCP has 16
+(4 before vmdos's "16 TCP connections" change).
+
+https: OpenSSL 3.6, certificates checked against SSL_CERT_FILE, by default
+C:\VMDOS\NET\CACERT.PEM (vmdos's, as WGET and LYNX use).
+
+NETSURF_LOG=C:\NSLOG.TXT and NETSURF -v write NetSurf's log to that file.
+
+Build
+-----
+frontends/framebuffer/dos/build.sh in NetSurf's source (Linux), or the
+"MS-DOS build" GitHub Actions workflow, which leaves NETSURF.ZIP with each
+run. The script fetches and builds everything it needs (it lists them);
+libnsfb must be the fork with the SDL3 surface (LIBNSFB_REPO).
+
+The parts that are MS-DOS's own:
+  libnsfb       src/surface/sdl3.c: an SDL3 surface (the SDL one is SDL 1.2)
+  NetSurf       utils/config.h, utils/file.c (c:/dir paths in file: URLs),
+                frontends/framebuffer: getopt, defaults, static linking
+  netsurf-dos.c iconv (DJGPP has none) on libparserutils's character sets;
+                the socket layer's errors kept, not fatal; NETSURF_LOG
+  libcss        libcss-cast.patch: a cast that DJGPP's int32_t (long) breaks
+  vmdos         the socket layer (third_party/openssh/dos-sock.c), the
+                clock and OpenSSL glue (third_party/openssl), curl's settings

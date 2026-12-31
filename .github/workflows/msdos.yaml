@@ -1,0 +1,51 @@
+name: "MS-DOS Build"
+
+# NetSurf for MS-DOS (DJGPP) on vmdos: frontends/framebuffer/dos/build.sh.
+# Each run leaves NETSURF.ZIP (NETSURF.EXE and its files) as an artifact;
+# a tag v* also puts it on a release.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  msdos:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 1
+
+    - name: Packages
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq gcc-multilib flex bison gperf pkg-config \
+            cmake perl python3 zip upx-ucl libhtml-parser-perl
+
+    - name: Cache the DOS libraries
+      uses: actions/cache@v4
+      with:
+        path: |
+          build-dos/djgpp
+          build-dos/src
+        key: msdos-${{ hashFiles('frontends/framebuffer/dos/build.sh') }}
+
+    - name: Build
+      run: frontends/framebuffer/dos/build.sh build-dos
+
+    - name: Upload NETSURF.ZIP
+      uses: actions/upload-artifact@v4
+      with:
+        name: NETSURF
+        path: build-dos/NETSURF/
+
+    - name: Release
+      if: startsWith(github.ref, 'refs/tags/v')
+      uses: softprops/action-gh-release@v2
+      with:
+        files: build-dos/NETSURF.ZIP
