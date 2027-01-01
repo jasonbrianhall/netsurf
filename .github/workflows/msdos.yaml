@@ -24,7 +24,7 @@ jobs:
     - name: Packages
       run: |
         sudo apt-get update -qq
-        sudo apt-get install -y -qq gcc-multilib flex bison gperf pkg-config \
+        sudo apt-get install -y -qq gcc-multilib flex libfl2 bison gperf pkg-config \
             cmake perl python3 zip upx-ucl libhtml-parser-perl
 
     - name: Cache the DOS libraries

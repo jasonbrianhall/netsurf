@@ -22,7 +22,7 @@
 /* DJGPP has getopt() but no getopt_long(); there are no long options */
 #include <unistd.h>
 struct option { const char *name; int has_arg; int *flag; int val; };
-#define getopt_long(c, v, o, l, i) getopt((c), (v), (o))
+#define getopt_long(c, v, o, l, i) ((void)(l), (void)(i), getopt((c), (v), (o)))
 #else
 #include <getopt.h>
 #endif
@@ -609,6 +609,11 @@ static nserror set_defaults(struct nsoption_s *defaults)
 	defaults[NSOPTION_max_fetchers].value.i = 8;
 	defaults[NSOPTION_max_fetchers_per_host].value.i = 4;
 	defaults[NSOPTION_max_cached_fetch_handles].value.i = 2;
+	/* certificates: SSL_CERT_FILE when set, as for vmdos's other
+	 * programs; else curl's own, C:\VMDOS\NET\CACERT.PEM */
+	if (getenv("SSL_CERT_FILE") != NULL) {
+		nsoption_setnull_charp(ca_bundle, strdup(getenv("SSL_CERT_FILE")));
+	}
 #endif
 
 	/* set system colours for framebuffer ui */
