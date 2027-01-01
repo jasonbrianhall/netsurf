@@ -286,7 +286,7 @@ if [ -f "$ns/Makefile.config" ] && ! cmp -s "$ns/Makefile.config" "$here/msdos.m
 fi
 cp "$here/msdos.mk" "$ns/Makefile.config"
 make -C "$ns" TARGET=framebuffer $NSB CC=${X}gcc -j"$jobs" > "$W/netsurf.log" 2>&1 ||
-    { grep -E "error|Error" "$W/netsurf.log" | head -30; exit 1; }
+    { grep -E " error:|Error [0-9]|No such file" "$W/netsurf.log" | head -30; tail -15 "$W/netsurf.log"; exit 1; }
 
 # --- the package: NETSURF.EXE and its files ---
 say "package"
