@@ -7,10 +7,10 @@ own TCP/IP it uses for http and https: no packet driver or DOS TCP/IP stack.
 
 Install
 -------
-Unzip NETSURF.ZIP so its files are in C:\VMDOS\NETSURF. Anywhere else, set
-NETSURFRES to that folder with DJGPP's names, for example
-    SET NETSURFRES=/dev/d/APPS/NETSURF
-(/dev/d/ is D:\; the list of places is split at colons, so no "D:").
+Unzip NETSURF.ZIP anywhere, say C:\VMDOS\NETSURF. NetSurf reads its own
+files (Messages, default.css and the rest) from NETSURF.EXE's folder; without
+them pages never finish loading. NETSURFRES can name another folder, with
+DJGPP's names: SET NETSURFRES=/dev/d/APPS/NETSURF (/dev/d/ is D:\).
 
 Run
 ---
@@ -29,7 +29,7 @@ pictures: PNG, JPEG, GIF, BMP (SVG doesn't draw yet); JavaScript is on
 https: OpenSSL 3.6, certificates checked against SSL_CERT_FILE, by default
 C:\VMDOS\NET\CACERT.PEM (vmdos's, as WGET and LYNX use).
 
-NETSURF_LOG=C:\NSLOG.TXT and NETSURF -v write NetSurf's log to that file.
+SET NETSURF_LOG=C:\NSLOG.TXT writes NetSurf's full log to that file.
 
 Build
 -----

@@ -18,6 +18,7 @@
 
 #include <stdint.h>
 #include <limits.h>
+#include <ctype.h>
 #ifdef __DJGPP__
 /* DJGPP has getopt() but no getopt_long(); there are no long options */
 #include <unistd.h>
@@ -2225,7 +2226,38 @@ main(int argc, char** argv)
 		die("NetSurf operation table failed registration");
         }
 
+#ifdef __DJGPP__
+	{
+		/* Look first beside NETSURF.EXE, wherever it was unpacked.
+		 * The list is split at ':', so C:/DIR is written /dev/c/DIR.
+		 */
+		static char paths[PATH_MAX + 256];
+		char dir[PATH_MAX];
+		char *end;
+
+		snprintf(dir, sizeof(dir), "%s", argv[0]);
+		for (end = dir; *end != 0; end++) {
+			if (*end == '\\') *end = '/';
+		}
+		end = strrchr(dir, '/');
+		if (end != NULL) {
+			*end = 0;
+		} else {
+			snprintf(dir, sizeof(dir), ".");
+		}
+		if (dir[0] != 0 && dir[1] == ':') {
+			snprintf(paths, sizeof(paths), "/dev/%c%s:%s:%s",
+				 tolower((unsigned char)dir[0]), dir + 2,
+				 NETSURF_FB_RESPATH, NETSURF_FB_FONTPATH);
+		} else {
+			snprintf(paths, sizeof(paths), "%s:%s:%s", dir,
+				 NETSURF_FB_RESPATH, NETSURF_FB_FONTPATH);
+		}
+		respaths = fb_init_resource_path(paths);
+	}
+#else
 	respaths = fb_init_resource_path(NETSURF_FB_RESPATH":"NETSURF_FB_FONTPATH);
+#endif
 
 	/* initialise logging. Not fatal if it fails but not much we
 	 * can do about it either.

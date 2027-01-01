@@ -18,6 +18,7 @@
 
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "utils/config.h"
 #include "utils/nsoption.h"
@@ -236,6 +237,12 @@ nserror nslog_init(nslog_ensure_t *ensure, int *pargc, char **argv)
 	} else {
 		/* default is logging to stderr */
 		logfile = stderr;
+#ifdef __DJGPP__
+		/* on DOS, NETSURF_LOG (a file for stderr) asks for it all */
+		if (getenv("NETSURF_LOG") != NULL) {
+			verbose_log = true;
+		}
+#endif
 	}
 
 	/* ensure output file handle is correctly configured */
