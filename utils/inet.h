@@ -42,6 +42,14 @@
 
 #define ns_close_socket close
 
+#ifdef __DJGPP__
+/* vmdos's sockets (fds 240 on) aren't DOS handles: DJGPP's close() can't
+ * end them, so curl's connections were never closed. close_s() can. */
+int close_s(int fd);
+#undef ns_close_socket
+#define ns_close_socket close_s
+#endif
+
 #ifdef WITH_AMISSL
 /* AmiSSL needs everything to be using bsdsocket directly to avoid conflicts */
 #include <proto/bsdsocket.h>

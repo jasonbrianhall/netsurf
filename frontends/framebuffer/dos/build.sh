@@ -70,9 +70,13 @@ git_at() {
 	if [ ! -d "$1/.git" ]; then
 		git -c advice.detachedHead=false clone -q "$2" "$1"
 	fi
-	git -C "$1" -c advice.detachedHead=false checkout -q "$3" 2>/dev/null ||
-	    { git -C "$1" fetch -q origin "$3" &&
-	      git -C "$1" -c advice.detachedHead=false checkout -q FETCH_HEAD; }
+	# fetched each time, so a branch (main, master) is its newest commit,
+	# not whatever an earlier build (or the Actions cache) left here
+	if git -C "$1" fetch -q origin "$3" 2>/dev/null; then
+		git -C "$1" -c advice.detachedHead=false checkout -q FETCH_HEAD
+	else
+		git -C "$1" -c advice.detachedHead=false checkout -q "$3"
+	fi
 }
 # tag_at DIR URL TAG: a shallow checkout of one tag or branch
 tag_at() {
