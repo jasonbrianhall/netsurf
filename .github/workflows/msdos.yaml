@@ -1,13 +1,20 @@
 name: "MS-DOS Build"
 
 # NetSurf for MS-DOS (DJGPP) on vmdos: frontends/framebuffer/dos/build.sh.
-# Each run leaves NETSURF.ZIP (NETSURF.EXE and its files) as an artifact;
-# a tag v* also puts it on a release.
+# Each run leaves NETSURF.ZIP (NETSURF.EXE and its files) as an artifact.
+# A push to master also puts it on a pre-release, tagged by date (US
+# Eastern) as warpnes's are: 2027.01.01a, then 2027.01.01b, c, ... (after z:
+# aa, ab, ...). A tag v* puts it on a release.
 
 on:
   push:
   pull_request:
   workflow_dispatch:
+
+# One run at a time per branch, so two pushes can't pick the same tag
+concurrency:
+  group: msdos-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   msdos:
@@ -49,4 +56,35 @@ jobs:
       if: startsWith(github.ref, 'refs/tags/v')
       uses: softprops/action-gh-release@v2
       with:
+        files: build-dos/NETSURF.ZIP
+
+    - name: Pick the pre-release tag (date + letter)
+      id: v
+      if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+      run: |
+        DATE=$(TZ=America/New_York date +%Y.%m.%d)
+        EXISTING=$(git ls-remote --tags origin "refs/tags/${DATE}*" | sed 's#.*refs/tags/##; s#\^{}$##' | sort -u)
+        # n -> a, b, ..., z, aa, ab, ...
+        suffix() {
+          local n=$1 s=""
+          while :; do
+            s=$(printf "\\$(printf '%03o' $((97 + n % 26)))")$s
+            n=$((n / 26 - 1))
+            [ $n -lt 0 ] && break
+          done
+          echo "$s"
+        }
+        n=0
+        while grep -qx "${DATE}$(suffix $n)" <<< "$EXISTING"; do n=$((n + 1)); done
+        echo "tag=${DATE}$(suffix $n)" >> "$GITHUB_OUTPUT"
+
+    - name: Pre-release
+      if: steps.v.outputs.tag != ''
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: ${{ steps.v.outputs.tag }}
+        target_commitish: ${{ github.sha }}
+        name: NetSurf for MS-DOS ${{ steps.v.outputs.tag }}
+        body: "NETSURF.ZIP, built from ${{ github.sha }}. Unzip it anywhere and run NETSURF.EXE on vmdos."
+        prerelease: true
         files: build-dos/NETSURF.ZIP
